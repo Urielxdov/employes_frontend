@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { EntityType } from '@/types/index';
 import { schemas } from '@/lib/schemas';
 import { useUpdateEntity } from '@/hooks/useApi';
+import { toInputDate } from '@/lib/dates';
 
 interface EditFormProps {
   entity: EntityType;
@@ -12,14 +13,42 @@ interface EditFormProps {
   onClose: () => void;
 }
 
+const FIELDS: Record<EntityType, string[]> = {
+  employees: ['employee_id', 'first_name', 'last_name', 'middle_names', 'gender', 'date_of_birth', 'date_of_hiring', 'date_of_termination', 'date_of_probation_end'],
+  departments: ['dept_no', 'dept_name'],
+  salaries: ['emp_no', 'salary', 'from_date', 'to_date'],
+  titles: ['emp_no', 'title', 'from_date', 'to_date'],
+  dept_emp: ['emp_no', 'dept_no', 'from_date', 'to_date'],
+  dept_manager: ['emp_no', 'dept_no', 'from_date', 'to_date'],
+};
+
+const ID_FIELD: Record<EntityType, string> = {
+  employees: 'emp_no',
+  departments: 'dept_no',
+  salaries: 'emp_no',
+  titles: 'emp_no',
+  dept_emp: 'emp_no',
+  dept_manager: 'emp_no',
+};
+
+function normalizeDefaults(item: Record<string, any>): Record<string, any> {
+  const result: Record<string, any> = { ...item };
+  for (const key of Object.keys(result)) {
+    if (typeof result[key] === 'string' && result[key].includes('T')) {
+      result[key] = toInputDate(result[key]);
+    }
+  }
+  return result;
+}
+
 export default function EditForm({ entity, item, onClose }: EditFormProps) {
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schemas[entity]),
-    defaultValues: item,
+    defaultValues: normalizeDefaults(item),
   });
 
   const updateEntity = useUpdateEntity(entity);
-  const id = item.emp_no || item.dept_no || Object.values(item)[0];
+  const id = item[ID_FIELD[entity]];
 
   const onSubmit = async (data: any) => {
     try {
@@ -30,24 +59,12 @@ export default function EditForm({ entity, item, onClose }: EditFormProps) {
     }
   };
 
-  const getFields = (): string[] => {
-    const fieldMap: Record<EntityType, string[]> = {
-      employees: ['emp_no', 'first_name', 'last_name', 'gender', 'birth_date', 'hire_date'],
-      departments: ['dept_no', 'dept_name'],
-      salaries: ['emp_no', 'salary', 'from_date', 'to_date'],
-      titles: ['emp_no', 'title', 'from_date', 'to_date'],
-      dept_emp: ['emp_no', 'dept_no', 'from_date', 'to_date'],
-      dept_manager: ['emp_no', 'dept_no', 'from_date', 'to_date'],
-    };
-    return fieldMap[entity];
-  };
-
   return (
     <div className="rounded-lg border border-blue-200 bg-blue-50 p-6">
       <h3 className="text-lg font-semibold mb-4">Edit {entity.slice(0, -1)}</h3>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {getFields().map((field) => (
+        {FIELDS[entity].map((field) => (
           <div key={field}>
             <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">
               {field.replace(/_/g, ' ')}

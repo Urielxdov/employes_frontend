@@ -1,10 +1,14 @@
 export interface Employee {
   emp_no: number;
-  birth_date: string;
+  employee_id: string;
+  date_of_birth: string;
   first_name: string;
   last_name: string;
+  middle_names: string;
   gender: string;
-  hire_date: string;
+  date_of_hiring: string;
+  date_of_termination: string;
+  date_of_probation_end: string;
 }
 
 export interface Department {

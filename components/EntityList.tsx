@@ -3,6 +3,15 @@
 import { useState } from 'react';
 import { EntityType } from '@/types/index';
 import { useEntityList, useDeleteEntity } from '@/hooks/useApi';
+
+const ID_FIELD: Record<EntityType, string> = {
+  employees: 'emp_no',
+  departments: 'dept_no',
+  salaries: 'emp_no',
+  titles: 'emp_no',
+  dept_emp: 'emp_no',
+  dept_manager: 'emp_no',
+};
 import EntityCard from './EntityCard';
 import CreateForm from './CreateForm';
 import EditForm from './EditForm';
@@ -48,7 +57,7 @@ export default function EntityList({ entity }: EntityListProps) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item: any) => {
-          const id = item.emp_no || item.dept_no || Object.values(item)[0];
+          const id = item[ID_FIELD[entity]];
           return (
             <div key={id}>
               {editingId === id ? (
